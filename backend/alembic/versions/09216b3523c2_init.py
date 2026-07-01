@@ -7,6 +7,7 @@ Create Date: 2026-07-01 23:30:21.613684
 from alembic import op
 import pgvector
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "09216b3523c2"
@@ -68,6 +69,8 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
+    op.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
     op.create_table(
         "document_chunks",
         sa.Column("id", sa.Integer(), nullable=False),
