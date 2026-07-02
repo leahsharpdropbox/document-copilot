@@ -93,6 +93,82 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
+    op.execute(
+        """
+        ALTER TABLE document_chunks
+        ADD COLUMN search_vector_generated tsvector
+        GENERATED ALWAYS AS (
+            to_tsvector('english', coalesce(text, ''))
+        ) STORED;
+        """
+    )
+    op.execute(
+        """
+        CREATE INDEX IF NOT EXISTS document_chunks_embedding_hnsw
+        ON document_chunks
+        USING hnsw (embedding vector_cosine_ops);
+        """
+    )
+    op.execute(
+        """
+        CREATE INDEX IF NOT EXISTS document_chunks_search_vector_gin
+        ON document_chunks
+        USING gin (search_vector_generated);
+        """
+    )
+    op.execute(
+        """
+        ALTER TABLE chat_threads ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE chat_messages ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE message_citations ENABLE ROW LEVEL SECURITY;
+
+        DO $$
+        BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'chat_threads' AND policyname = 'chat_threads_owner_policy'
+            ) THEN
+                CREATE POLICY chat_threads_owner_policy
+                ON chat_threads
+                FOR ALL
+                USING (user_id = auth.uid()::integer);
+            END IF;
+
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'chat_messages' AND policyname = 'chat_messages_owner_policy'
+            ) THEN
+                CREATE POLICY chat_messages_owner_policy
+                ON chat_messages
+                FOR ALL
+                USING (
+                    EXISTS (
+                        SELECT 1
+                        FROM chat_threads ct
+                        WHERE ct.id = chat_messages.thread_id
+                          AND ct.user_id = auth.uid()::integer
+                    )
+                );
+            END IF;
+
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'message_citations' AND policyname = 'message_citations_owner_policy'
+            ) THEN
+                CREATE POLICY message_citations_owner_policy
+                ON message_citations
+                FOR ALL
+                USING (
+                    EXISTS (
+                        SELECT 1
+                        FROM chat_messages cm
+                        JOIN chat_threads ct ON ct.id = cm.thread_id
+                        WHERE cm.id = message_citations.message_id
+                          AND ct.user_id = auth.uid()::integer
+                    )
+                );
+            END IF;
+        END
+        $$;
+        """
+    )
     op.create_table(
         "chat_messages",
         sa.Column("id", sa.Integer(), nullable=False),
