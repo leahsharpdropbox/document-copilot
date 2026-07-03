@@ -9,13 +9,19 @@ import { supabase } from "./supabase";
 export type ApiErrorType = "network" | "http" | "unknown";
 
 export class ApiError extends Error {
+  public status: number | null;
+  public type: ApiErrorType;
+
   constructor(
-    public status: number | null,
+    status: number | null,
     message: string,
-    public type: ApiErrorType = "unknown",
+    type: ApiErrorType = "unknown",
   ) {
     super(message);
     this.name = "ApiError";
+
+    this.status = status;
+    this.type = type;
   }
 
   get isNetworkError(): boolean {

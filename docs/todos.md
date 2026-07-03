@@ -44,8 +44,6 @@
 uv run alembic upgrade head
 ```
 
-Against the **Supabase direct connection**.
-
 ---
 
 - ☐ `app/database/supabase.py`
