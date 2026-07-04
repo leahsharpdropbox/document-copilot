@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
 from app.config import settings
 from app.auth.routes import router as auth_router
+from app.auth import CurrentUser, get_current_user
 
 app = FastAPI(title="Document Copilot Backend")
 
@@ -25,8 +26,9 @@ async def health_check() -> dict[str, str]:
     return {"status": "ok"}
 
 
-if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="127.0.0.1", port=8000)
+@app.get("/me", tags=["auth"])
+async def me(user: CurrentUser = Depends(get_current_user)) -> dict[str, str]:
+    return {"id": user.id, "email": user.email}
 
 
 if __name__ == "__main__":
