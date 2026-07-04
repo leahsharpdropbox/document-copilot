@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { getSession, signUpWithEmail } from "../lib/auth";
 
 export default function SignUpPage() {
