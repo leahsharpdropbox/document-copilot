@@ -4,7 +4,7 @@ FastAPI backend for the document copilot service.
 
 ## Run
 
-- `uvicorn app.main:app --reload --port 8000`
+- `uv run uvicorn app.main:app --reload`
 
 ## Migrations
 

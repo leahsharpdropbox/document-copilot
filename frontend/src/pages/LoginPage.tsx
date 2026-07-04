@@ -17,7 +17,7 @@ export default function LoginPage() {
   useEffect(() => {
     getSession().then((session) => {
       if (session) {
-        navigate("/", { replace: true });
+        navigate("/chat", { replace: true });
       } else {
         setCheckingSession(false);
       }
@@ -37,7 +37,7 @@ export default function LoginPage() {
       return;
     }
 
-    navigate("/", { replace: true });
+    navigate("/chat", { replace: true });
   }
 
   if (checkingSession) {

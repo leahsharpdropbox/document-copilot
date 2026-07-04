@@ -16,7 +16,7 @@ export default function SignUpPage() {
   useEffect(() => {
     getSession().then((session) => {
       if (session) {
-        navigate("/", { replace: true });
+        navigate("/chat", { replace: true });
       } else {
         setCheckingSession(false);
       }
@@ -39,7 +39,7 @@ export default function SignUpPage() {
     setNeedsConfirmation(needsConfirmation);
 
     if (!needsConfirmation) {
-      navigate("/", { replace: true });
+      navigate("/chat", { replace: true });
     }
   }
 

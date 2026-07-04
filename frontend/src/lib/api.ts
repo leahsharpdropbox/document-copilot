@@ -3,6 +3,7 @@
  * Provides convenience methods for GET, POST, PUT, PATCH, DELETE.
  */
 
+import type { ChatUIMessage, Thread } from "./chat-types";
 import { request, ApiError } from "./http";
 
 export interface ApiResponse<T> {
@@ -42,6 +43,18 @@ class Api {
     return request<T>(path, {
       method: "DELETE",
     });
+  }
+
+  listThreads(): Promise<Thread[]> {
+    return this.get<Thread[]>("/chat/threads");
+  }
+
+  createThread(title?: string): Promise<Thread> {
+    return this.post<Thread>("/chat/threads", title ? { title } : {});
+  }
+
+  getThreadMessages(threadId: number): Promise<ChatUIMessage[]> {
+    return this.get<ChatUIMessage[]>(`/chat/threads/${threadId}/messages`);
   }
 }
 

@@ -64,4 +64,6 @@ function Button({
   );
 }
 
+// shadcn/ui exports variants alongside the component by convention.
+// eslint-disable-next-line react-refresh/only-export-components
 export { Button, buttonVariants };
