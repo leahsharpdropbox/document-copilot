@@ -96,3 +96,19 @@ Goal: end-to-end chat UI streaming from FastAPI, no real retrieval yet.
 - [ ] Thread sidebar (past conversations)
 - [ ] Basic message list + input + streaming indicator
 - [ ] Verify: create thread, send message, see streamed stub response, reload and see history
+
+# Phase 4 — Ingestion pipeline
+
+Goal: SEC filings in the corpus are parsed, chunked, embedded, and stored in Supabase.
+
+- [ ] `ingest/` scripts (or CLI entrypoint) for one-off corpus loading
+- [ ] HTML → normalized Markdown extraction (preserve page/section metadata)
+- [ ] Chunking strategy (size + overlap; store chunk index, page, section, ticker, filing type, year)
+- [ ] Write `source_documents` rows with filing metadata from `manifest.json`
+- [ ] Write `document_chunks` rows with text + metadata
+- [ ] OpenAI embedding generation → store `vector(1536)` per chunk
+- [ ] Generated `tsvector` populated for full-text search
+- [ ] Idempotent re-run (skip already-ingested documents)
+- [ ] Unit tests: chunking logic, metadata extraction
+- [ ] Run ingestion on full sample corpus (25 filings × 5 companies)
+- [ ] Verify: chunks exist in Supabase; spot-check a known passage (e.g. Apple revenue mix table)
