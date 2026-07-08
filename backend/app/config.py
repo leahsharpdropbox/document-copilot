@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import List
 
-from pydantic import Field, HttpUrl, field_validator
+from pydantic import Field, HttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,13 +19,14 @@ class Settings(BaseSettings):
     database_password: str | None = Field(
         None, description="Optional database password"
     )
-    openai_api_key: str = Field(..., min_length=1, description="OpenAI API key")
-    openai_embedding_model: str = Field(
-        ..., min_length=1, description="OpenAI embeddings model"
+    gemini_api_key: str = Field(..., min_length=1, description="Gemini API key")
+    gemini_embedding_model: str = Field(
+        ..., min_length=1, description="Gemini embeddings model"
     )
-    openai_embedding_dimensions: int = Field(
+    gemini_embedding_dimensions: int = Field(
         ..., gt=0, description="Embedding vector dimensions"
     )
+    gemini_llm_model: str = Field(..., min_length=1, description="Gemini chat model")
     allowed_origins: str = Field(
         ..., description="Comma-separated list of allowed CORS origins"
     )
